@@ -1,0 +1,179 @@
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Scanner;
+
+/**
+ * Course List Management System
+ * Uses Java ArrayList, Sorting and Searching.
+ * Data Structures and Algorithms Project - RISU
+ */
+
+// ---------------------------------------------------------------
+// Course class: represents a single course
+// ---------------------------------------------------------------
+class Course {
+    private String courseName;
+    private String courseCode;
+    private int credits;
+
+    public Course(String courseName, String courseCode, int credits) {
+        this.courseName = courseName;
+        this.courseCode = courseCode;
+        this.credits = credits;
+    }
+
+    public String getCourseName() {
+        return courseName;
+    }
+
+    public String getCourseCode() {
+        return courseCode;
+    }
+
+    public int getCredits() {
+        return credits;
+    }
+
+    @Override
+    public String toString() {
+        return courseName + " — " + courseCode + " — " + credits + " credits";
+    }
+}
+
+// ---------------------------------------------------------------
+// CourseListManager class: manages the ArrayList of courses
+// ---------------------------------------------------------------
+public class CourseListManager {
+
+    private ArrayList<Course> courses = new ArrayList<>();
+    private Scanner sc = new Scanner(System.in);
+
+    // Add a new course to the list
+    public void addCourse() {
+        System.out.print("Enter course name: ");
+        String name = sc.nextLine().trim();
+
+        System.out.print("Enter course code: ");
+        String code = sc.nextLine().trim();
+
+        if (name.isEmpty() || code.isEmpty()) {
+            System.out.println("Course name and code cannot be empty.");
+            return;
+        }
+
+        // Prevent duplicate course codes
+        for (Course c : courses) {
+            if (c.getCourseCode().equalsIgnoreCase(code)) {
+                System.out.println("A course with this code already exists.");
+                return;
+            }
+        }
+
+        int credits = readInt("Enter credits: ");
+        if (credits <= 0) {
+            System.out.println("Credits must be a positive number.");
+            return;
+        }
+
+        courses.add(new Course(name, code, credits));
+        System.out.println("Course added successfully.");
+    }
+
+    // Display all courses
+    public void displayCourses() {
+        if (courses.isEmpty()) {
+            System.out.println("No courses available.");
+            return;
+        }
+        System.out.println("\n----- Course List -----");
+        int i = 1;
+        for (Course c : courses) {
+            System.out.println(i++ + ". " + c);
+        }
+    }
+
+    // Sort courses alphabetically by course name
+    public void sortCoursesByName() {
+        if (courses.isEmpty()) {
+            System.out.println("No courses to sort.");
+            return;
+        }
+        courses.sort(Comparator.comparing(Course::getCourseName, String.CASE_INSENSITIVE_ORDER));
+        System.out.println("Courses sorted by name.");
+        displayCourses();
+    }
+
+    // Linear search by course name or course code
+    public void searchCourse() {
+        if (courses.isEmpty()) {
+            System.out.println("No courses to search.");
+            return;
+        }
+        System.out.print("Enter course name or code to search: ");
+        String key = sc.nextLine().trim();
+
+        boolean found = false;
+        for (Course c : courses) {
+            if (c.getCourseName().equalsIgnoreCase(key)
+                    || c.getCourseCode().equalsIgnoreCase(key)) {
+                System.out.println("Course found. Name: " + c.getCourseName()
+                        + "; Code: " + c.getCourseCode()
+                        + "; Credits: " + c.getCredits());
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            System.out.println("Course not found.");
+        }
+    }
+
+    // Helper: safely read an integer
+    private int readInt(String prompt) {
+        System.out.print(prompt);
+        try {
+            return Integer.parseInt(sc.nextLine().trim());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    // Menu loop
+    public void run() {
+        int choice;
+        do {
+            System.out.println("\n===== COURSE LIST MANAGEMENT SYSTEM =====");
+            System.out.println("1. Add Course");
+            System.out.println("2. Display Courses");
+            System.out.println("3. Sort Courses by Name");
+            System.out.println("4. Search Course");
+            System.out.println("5. Exit");
+            choice = readInt("Enter your choice: ");
+
+            switch (choice) {
+                case 1:
+                    addCourse();
+                    break;
+                case 2:
+                    displayCourses();
+                    break;
+                case 3:
+                    sortCoursesByName();
+                    break;
+                case 4:
+                    searchCourse();
+                    break;
+                case 5:
+                    System.out.println("Exiting... Thank you!");
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please enter 1-5.");
+            }
+        } while (choice != 5);
+    }
+
+    public static void main(String[] args) {
+        CourseListManager manager = new CourseListManager();
+        manager.run();
+    }
+}
